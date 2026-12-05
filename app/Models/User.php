@@ -12,7 +12,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'is_active', 'welcomed_at'])]
+#[Fillable(['name', 'email', 'password', 'is_active', 'welcomed_at', 'seen_amount_feature_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -31,6 +31,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
             'welcomed_at' => 'datetime',
+            'seen_amount_feature_at' => 'datetime',
         ];
     }
 

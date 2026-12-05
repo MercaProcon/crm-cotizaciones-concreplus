@@ -126,7 +126,8 @@
                     @php
                         $priorQuoteNumbers = $phoneHistory->pluck('quote_number')->filter()->unique()->values();
                     @endphp
-                    <form method="POST" action="{{ route('follow-ups.store', $quotation) }}" class="space-y-3 mb-6">
+                    <form method="POST" action="{{ route('follow-ups.store', $quotation) }}" class="space-y-3 mb-6"
+                          x-data="{ crmStatus: '{{ old('crm_status', '') }}' }">
                         @csrf
                         <div>
                             <label for="quote_number" class="block text-sm font-medium text-gray-700">{{ __('Folio de la cotización') }}</label>
@@ -152,8 +153,16 @@
                                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-procon focus:ring-procon text-sm"
                                       placeholder="{{ __('¿Qué pasó con esta cotización?') }}"></textarea>
                         </div>
+                        <div x-show="crmStatus === '{{ \App\Models\Quotation::STATUS_GANADA }}'" x-cloak>
+                            <label for="amount" class="block text-sm font-medium text-gray-700">{{ __('Monto de la venta') }}</label>
+                            <input type="number" name="amount" id="amount" step="0.01" min="0"
+                                   :required="crmStatus === '{{ \App\Models\Quotation::STATUS_GANADA }}'"
+                                   value="{{ old('amount', $quotation->amount) }}"
+                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-procon focus:ring-procon text-sm"
+                                   placeholder="{{ __('Ej. 45000.00') }}">
+                        </div>
                         <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
-                            <select name="crm_status" class="rounded-md border-gray-300 shadow-sm focus:border-procon focus:ring-procon text-sm">
+                            <select name="crm_status" x-model="crmStatus" class="rounded-md border-gray-300 shadow-sm focus:border-procon focus:ring-procon text-sm">
                                 <option value="">{{ __('Mantener estado actual') }}</option>
                                 @foreach ($followUpStatusLabels as $value => $label)
                                     <option value="{{ $value }}">{{ $label }}</option>
@@ -180,6 +189,9 @@
                                     <x-status-badge :status="$followUp->status" :label="$statusLabels[$followUp->status] ?? null" />
                                     @if ($followUp->quote_number)
                                         <span class="text-xs text-gray-500">{{ __('Folio:') }} <span class="font-medium text-gray-700">{{ $followUp->quote_number }}</span></span>
+                                    @endif
+                                    @if ($followUp->amount)
+                                        <span class="text-xs text-gray-500">{{ __('Monto:') }} <span class="font-medium text-gray-700">${{ number_format($followUp->amount, 2) }}</span></span>
                                     @endif
                                 </div>
                                 @if ($followUp->comment)

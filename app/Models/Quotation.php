@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'location_link',
     'quote_sent_status',
     'quote_number',
+    'amount',
     'sale_closed',
     'return_status',
     'sheet_comments',
@@ -130,6 +131,7 @@ class Quotation extends Model
             'registered_at' => 'datetime',
             'imported_at' => 'datetime',
             'first_attention_at' => 'datetime',
+            'amount' => 'decimal:2',
         ];
     }
 

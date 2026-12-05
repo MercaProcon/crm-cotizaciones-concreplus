@@ -22,6 +22,8 @@
 
             @if (auth()->check() && ! auth()->user()->welcomed_at)
                 <x-welcome-tour />
+            @elseif (auth()->check() && ! auth()->user()->seen_amount_feature_at)
+                <x-amount-feature-tour />
             @endif
 
             <!-- Page Heading -->

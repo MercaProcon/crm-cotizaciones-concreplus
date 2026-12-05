@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'user_id',
     'status',
     'quote_number',
+    'amount',
     'comment',
 ])]
 class FollowUp extends Model

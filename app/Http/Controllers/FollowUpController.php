@@ -27,6 +27,7 @@ class FollowUpController extends Controller
 
         $validated = $request->validate([
             'quote_number' => ['required', 'string', 'max:255'],
+            'amount' => ['nullable', 'required_if:crm_status,'.Quotation::STATUS_GANADA, 'numeric', 'min:0', 'max:999999999.99'],
             'comment' => ['nullable', 'string', 'max:2000'],
             'crm_status' => ['nullable', Rule::in(Quotation::FOLLOW_UP_STATUSES)],
         ]);
@@ -41,7 +42,15 @@ class FollowUpController extends Controller
             $newQuoteNumber = $validated['quote_number'];
             $quoteNumberChanged = $newQuoteNumber !== $oldQuoteNumber;
 
-            $updates = ['quote_number' => $newQuoteNumber];
+            // El monto solo se pide (y se guarda) cuando se marca Ganada en
+            // este mismo envio; fuera de ese caso se deja el valor que ya
+            // tuviera la cotizacion, nunca se borra por no venir en el form.
+            $newAmount = $newStatus === Quotation::STATUS_GANADA
+                ? $validated['amount']
+                : $quotation->amount;
+            $amountChanged = $newAmount != $quotation->amount;
+
+            $updates = ['quote_number' => $newQuoteNumber, 'amount' => $newAmount];
 
             if ($statusChanged) {
                 $updates['crm_status'] = $newStatus;
@@ -73,11 +82,22 @@ class FollowUpController extends Controller
                 ]);
             }
 
+            if ($amountChanged) {
+                ActivityLog::create([
+                    'quotation_id' => $quotation->id,
+                    'user_id' => $request->user()->id,
+                    'action' => 'amount_changed',
+                    'old_value' => $quotation->amount,
+                    'new_value' => $newAmount,
+                ]);
+            }
+
             FollowUp::create([
                 'quotation_id' => $quotation->id,
                 'user_id' => $request->user()->id,
                 'status' => $statusChanged ? $newStatus : $oldStatus,
                 'quote_number' => $newQuoteNumber,
+                'amount' => $newStatus === Quotation::STATUS_GANADA ? $validated['amount'] : null,
                 'comment' => $validated['comment'] ?? null,
             ]);
         });

@@ -27,6 +27,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/bienvenida/completada', [WelcomeTourController::class, 'complete'])
         ->name('welcome-tour.complete');
 
+    Route::post('/bienvenida/folio-monto-completada', [WelcomeTourController::class, 'completeAmountFeature'])
+        ->name('amount-feature-tour.complete');
+
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

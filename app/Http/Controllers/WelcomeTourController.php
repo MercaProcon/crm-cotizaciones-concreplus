@@ -18,4 +18,16 @@ class WelcomeTourController extends Controller
 
         return back();
     }
+
+    /**
+     * Marca como vista la mini-anuncio de la funcion de folio/monto (Fase
+     * 15). Mismo mecanismo que complete(), campo separado para no
+     * interferir con el tour de bienvenida general.
+     */
+    public function completeAmountFeature(Request $request): RedirectResponse
+    {
+        $request->user()->update(['seen_amount_feature_at' => now()]);
+
+        return back();
+    }
 }
